@@ -1,0 +1,43 @@
+<!-- app/views/books/index.html.erb -->
+<h1>Library Book Store</h1>
+
+<!-- Search Bar -->
+<%= form_with url: library_path, method: :get, local: true do |f| %>
+  <%= f.text_field :search, placeholder: "Search by title or author...", value: params[:search] %>
+  <%= f.submit "Search" %>
+<% end %>
+<br>
+
+<!-- Librarian Action Link -->
+<%= link_to "➕ Add New Book (Librarian Gate)", new_book_path, style: "font-weight: bold; text-decoration: none;" %>
+<hr>
+
+<table border="1" cellpadding="10" style="border-collapse: collapse; width: 100%;">
+  <thead>
+    <tr style="background-color: #f2f2f2;">
+      <th>Title</th>
+      <th>Author</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @books.each do |book| %>
+      <tr>
+        <td><strong><%= book.title %></strong></td>
+        <td><%= book.author %></td>
+        <td>
+          <% if book.available? %>
+            <span style="color: green; font-weight: bold;">Available</span>
+          <% else %>
+            <span style="color: red;">Borrowed</span>
+          <% end %>
+        </td>
+        <td>
+          <!-- Instead of showing fields, send them to the Gate Page for this specific book -->
+          <%= link_to "Access / Manage Book", book_gate_path(book), style: "padding: 5px 10px; background: #007BFF; color: white; text-decoration: none; border-radius: 4px;" %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

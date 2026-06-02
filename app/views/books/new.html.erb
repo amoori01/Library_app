@@ -1,0 +1,36 @@
+<!-- app/views/books/new.html.erb -->
+<h1>Add a New Book (Librarian Verification Required)</h1>
+<hr>
+
+<%= form_with model: @book, url: books_path, local: true do |f| %>
+  
+  <h3>1. Librarian Authorization</h3>
+  <div>
+    <label>Librarian Name:</label><br>
+    <input type="text" name="creator_librarian_name" required placeholder="e.g., Abebe">
+  </div>
+  <br>
+  <div>
+    <label>Librarian ID Code:</label><br>
+    <input type="number" name="creator_librarian_id" required placeholder="e.g., 5001">
+  </div>
+  
+  <br><hr><br>
+
+  <h3>2. Book Specifications</h3>
+  <div>
+    <%= f.label :title, "Book Title" %><br>
+    <%= f.text_field :title, required: true, placeholder: "e.g., Practical Object-Oriented Design" %>
+  </div>
+  <br>
+  <div>
+    <%= f.label :author, "Author" %><br>
+    <%= f.text_field :author, required: true, placeholder: "e.g., Sandi Metz" %>
+  </div>
+
+  <br><br>
+  <%= f.submit "Verify Credentials & Save Book", style: "background: green; color: white; padding: 10px;" %>
+<% end %>
+
+<br>
+<%= link_to "← Cancel", library_path %>

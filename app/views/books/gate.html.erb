@@ -1,0 +1,65 @@
+<!-- app/views/books/gate.html.erb -->
+<h2>Access Management: "<%= @book.title %>"</h2>
+<p>Author: <%= @book.author %> | Status: <%= @book.available? ? "Available" : "Borrowed" %></p>
+<hr>
+
+<div style="display: flex; gap: 40px;">
+  
+  <!-- LEFT SIDE: STUDENT ACTIONS -->
+  <div style="border: 1px solid #ccc; padding: 20px; width: 45%;">
+    <h3>I am a Student</h3>
+    
+    <% if @book.available? %>
+      <p style="color: green;">You can borrow this book. Please verify your info:</p>
+      <%= form_with url: borrow_book_path, method: :post, local: true do |f| %>
+        <%= f.hidden_field :book_id, value: @book.id %>
+        
+        <div>
+          <label>Your Student Name:</label><br>
+          <input type="text" name="student_name" required placeholder="e.g., Omer">
+        </div><br>
+        <div>
+          <label>Your Student ID:</label><br>
+          <input type="number" name="student_id_input" required placeholder="e.g., 101">
+        </div><br>
+        <div>
+          <label>Authorized Librarian ID:</label><br>
+          <input type="number" name="librarian_id" required placeholder="Librarian confirming this">
+        </div><br>
+        
+        <%= f.submit "Confirm & Borrow Book" %>
+      <% end %>
+    <% else %>
+      <p style="color: red;">This book is currently out on loan.</p>
+      <%= form_with url: return_book_path(@book.active_loan), method: :patch, local: true do |f| %>
+        <p>To return it, enter your Student ID to confirm:</p>
+        <input type="number" name="student_id_check" required placeholder="Your Student ID">
+        <br><br>
+        <%= f.submit "Return This Book" %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- RIGHT SIDE: LIBRARIAN ACTIONS -->
+  <div style="border: 1px solid #ccc; padding: 20px; width: 45%; background-color: #fdfdfd;">
+    <h3>I am a Librarian</h3>
+    <p style="color: orange;">Danger Zone: Authorized management actions only.</p>
+    
+    <%= form_with url: delete_book_path(@book), method: :delete, local: true, data: { confirm: "Are you sure you want to completely destroy this record?" } do |f| %>
+      <div>
+        <label>Librarian Name Verification:</label><br>
+        <input type="text" name="lib_name" required placeholder="Your Name">
+      </div><br>
+      <div>
+        <label>Librarian ID Verification:</label><br>
+        <input type="number" name="lib_id" required placeholder="Your ID">
+      </div><br>
+      
+      <%= f.submit "Permanently Remove Book", style: "background: red; color: white; padding: 8px;" %>
+    <% end %>
+  </div>
+
+</div>
+
+<br><br>
+<%= link_to "← Cancel and Back to Catalog", library_path %>
