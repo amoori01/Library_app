@@ -1,4 +1,6 @@
 class BooksController < ApplicationController
+  before_action :set_book, only: [:gate, :destroy]
+
   def index
     if params[:search].present?
       @books = Book.where("title LIKE ? OR author LIKE ?", "%#{params[:search]}%", "%#{params[:search]}%")
@@ -6,15 +8,15 @@ class BooksController < ApplicationController
       @books = Book.all
     end
   end
-    def db_viewer
-      @books = Book.all
-      @loans = Loan.all
-      @students = Student.all
-      @librarians = Librarian.all
-    end
-  # GET /books/:id/gate
+
+  def db_viewer
+    @books = Book.all
+    @loans = Loan.all
+    @students = Student.all
+    @librarians = Librarian.all
+  end
+
   def gate
-    @book = Book.find(params[:id])
   end
 
   def new
@@ -22,34 +24,41 @@ class BooksController < ApplicationController
   end
 
   def create
-    librarian = Librarian.find_by(id: params[:creator_librarian_id], name: params[:creator_librarian_name])
+    result = BookCreator.new(
+      book_params: book_params,
+      librarian_id: params[:creator_librarian_id],
+      librarian_name: params[:creator_librarian_name]
+    ).call
 
-    if librarian.nil?
-      @book = Book.new(book_params) # Keep form fields filled out for convenience
-      flash.now[:alert] = "Access Denied: No librarian found with that matching Name and ID Code."
-      render :new, status: :unprocessable_entity
+    @book = result[:book]
+
+    if result[:success]
+      redirect_to library_path, notice: result[:message]
     else
-      @book = Book.new(book_params)
-      if @book.save
-        redirect_to library_path, notice: "Book authorized by Librarian #{librarian.name} and successfully added!"
-      else
-        render :new, status: :unprocessable_entity
-      end
+      flash.now[:alert] = result[:message]
+      render :new, status: :unprocessable_entity
     end
   end
 
   def destroy
-    @book = Book.find(params[:id])
-    librarian = Librarian.find_by(id: params[:lib_id], name: params[:lib_name])
-    if librarian
-      @book.destroy
-      redirect_to library_path, notice: "Book records cleared securely by Librarian #{librarian.name}."
+    result = BookDestroyer.new(
+      book: @book,
+      librarian_id: params[:lib_id],
+      librarian_name: params[:lib_name]
+    ).call
+
+    if result[:success]
+      redirect_to library_path, notice: result[:message]
     else
-      redirect_to book_gate_path(@book), alert: "Invalid Librarian Verification! Book was not removed."
+      redirect_to book_gate_path(@book), alert: result[:message]
     end
   end
 
   private
+
+  def set_book
+    @book = Book.find(params[:id])
+  end
 
   def book_params
     params.require(:book).permit(:title, :author)
